@@ -1792,6 +1792,7 @@ async function startServer() {
         server: {
           middlewareMode: true,
           hmr: enableHmr ? true : false,
+          ...(enableHmr ? {} : { ws: false }),
           ...(process.env.DISABLE_HMR === "true" ? { watch: null } : {}),
         },
         appType: "spa"
@@ -1836,7 +1837,8 @@ process.on("uncaughtException", (err) => {
   stabilityCtrl?.recordProcessError("uncaughtException", err);
 });
 
-if (process.env.NODE_ENV !== "test") {
+const isTestRunner = process.env.NODE_ENV === "test" || process.execArgv.some((a) => a === "--test") || process.argv.some((a) => a === "--test");
+if (!isTestRunner) {
   startServer();
 }
 
